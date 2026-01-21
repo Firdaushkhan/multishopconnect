@@ -12,6 +12,12 @@ export async function createDemand(demand) {
   return await res.json();
 }
 
+
+
+
+
+
+
 // SHOPKEEPERS fetch all demands
 export async function fetchAllDemands() {
   const res = await fetch(API);

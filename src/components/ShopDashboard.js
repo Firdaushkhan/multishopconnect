@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Package, Send, Clock, DollarSign, Calendar, User, MessageSquare, Upload, Image, Bell } from 'lucide-react';
+import { Package, Send, Clock, DollarSign, Calendar, User, MessageSquare, Upload, Image, Bell, Boxes } from 'lucide-react';
 import { getDB } from "../data/localDB";
 
 import BackButton from './BackButton';
@@ -20,6 +20,7 @@ export default function ShopDashboard({ currentUser, logout, setCurrentView }) {
   const [selectedDemand, setSelectedDemand] = useState(null);
   const [showOfferForm, setShowOfferForm] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [previewImage, setPreviewImage] = useState(null);
 
   
   // Offer form states
@@ -137,32 +138,16 @@ const loadData = async () => {
   };
 
 
-  
-const handleImageChange = async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-
-  if (file.size > 5 * 1024 * 1024) {
-    alert("Image too large. Max 5MB allowed.");
-    return;
-  }
-
-  try {
-    const compressedBase64 = await compressImage(file);
-
-    setImagePreview(compressedBase64); // preview
-    setImageBase64(compressedBase64);  // 🔥 THIS is main data
-    setImageFile(file);                // optional (future use)
-  } catch (err) {
-    console.error(err);
-    alert("Image processing failed");
-  }
-};
-
-
 
 
 const submitOffer = () => {
+
+  // ✅ ADD THIS HERE (TOP)
+  if (Number(quantity) !== Number(selectedDemand?.quantity)) {
+    alert("Quantity must exactly match the user's quantity.");
+    return;
+  }
+
   if (!quantity || !rate || !deliveryDate) {
     alert("Please fill all required fields");
     return;
@@ -282,6 +267,26 @@ useEffect(() => {
   const isDemandActive = (demand) => {
     return Date.now() < demand.deadlineTimestamp;
   };
+
+  const handleImageChange = (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Image too large. Max 5MB allowed.");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onloadend = () => {
+    setImagePreview(reader.result); // preview
+    setImageBase64(reader.result);  // 🔥 main data
+    setImageFile(file);             // optional
+  };
+  reader.readAsDataURL(file);
+};
+
+
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -430,7 +435,36 @@ useEffect(() => {
                         
                         <h3 className="text-lg font-bold mb-2">{demand.title}</h3>
                         <p className="text-gray-600 mb-4">{demand.description}</p>
-                        
+
+
+
+                        {/* 🖼️ DEMAND IMAGE VIEW (TEXT ONLY) */}
+{typeof demand.image === "string" &&
+ demand.image.startsWith("data:image") && (
+  <div className="mt-2">
+    <button
+      type="button"
+      className="text-blue-600 text-sm underline hover:text-blue-800"
+      onClick={() => setPreviewImage(demand.image)}
+    >
+      View Image
+    </button>
+  </div>
+)}
+
+
+{/* 🚚 Delivery Request Before */}
+{demand.deliveryRequestBefore && (
+  <p className="text-sm text-gray-700 mb-3">
+    <strong>Delivery Request Before:</strong> {demand.deliveryRequestBefore}
+  </p>
+)}
+
+
+
+
+                     
+  
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                           <div className="flex items-center gap-2">
                             <User className="w-4 h-4 text-gray-400" />
@@ -447,6 +481,17 @@ useEffect(() => {
                               <p className="text-sm font-medium">{demand.price}</p>
                             </div>
                           </div>
+
+
+
+                          <div className="flex items-center gap-2">
+  <Boxes className="w-4 h-4 text-gray-400" />
+  <div>
+    <p className="text-xs text-gray-500">Quantity</p>
+    <p className="text-sm font-medium">{demand.quantity}</p>
+  </div>
+</div>
+
                           
                           <div className="flex items-center gap-2">
                             <Calendar className="w-4 h-4 text-gray-400" />
@@ -556,6 +601,7 @@ useEffect(() => {
                   <div>
                     <p><strong>Customer:</strong> {selectedDemand.userName}</p>
                     <p><strong>Expected Price:</strong> {selectedDemand.price}</p>
+                    <p><strong>Quantity:</strong> {selectedDemand.quantity}</p>
                   </div>
                   <div>
                     <p><strong>Deadline:</strong> {selectedDemand.deadline}</p>
@@ -689,8 +735,9 @@ useEffect(() => {
                   Cancel
                 </button>
                 <button
+                   
                   onClick={submitOffer}
-                  disabled={loading}
+                 disabled={loading}
                   className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg flex items-center justify-center gap-2"
                 >
                   {loading ? (
@@ -707,6 +754,27 @@ useEffect(() => {
           </div>
         </div>
       )}
+
+
+      {previewImage && (
+  <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+    <div className="bg-white p-4 rounded-xl max-w-2xl relative">
+      <button
+        className="absolute top-2 right-2 text-red-600 font-bold"
+        onClick={() => setPreviewImage(null)}
+      >
+        ✕
+      </button>
+
+      <img
+        src={previewImage}
+        alt="Preview"
+        className="max-h-[80vh] rounded-lg"
+      />
+    </div>
+  </div>
+)}
+
     </div>
   );
 }

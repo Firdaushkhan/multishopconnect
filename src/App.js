@@ -7,8 +7,11 @@ import ShopDashboard from './components/ShopDashboard';
 import AdminDashboard from './components/AdminDashboard';
 import MasterDashboard from './components/MasterDashboard';
 import InternDashboard from "./components/InternDashboard";
-import { getDB } from './data/localDB';
+//import { getDB } from './data/localDB';
 import socket from "./socket";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import "./utils/toast";
 
 
 
@@ -162,5 +165,20 @@ setCurrentUser(user); // temporary, will be replaced
     }
   };
 
-  return <div>{renderScreen()}</div>;
+  return (
+  <>
+    {renderScreen()}
+
+    {/* 🔔 Toast outlet – sirf yahin ek baar */}
+    <ToastContainer
+      position="top-right"
+      autoClose={3000}
+      hideProgressBar={false}
+      closeOnClick
+      pauseOnHover
+      draggable
+    />
+  </>
+);
+
 }

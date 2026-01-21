@@ -15,7 +15,8 @@ import { acceptOffer, rejectOffer } from "../services/offerService";
 
 
 
-
+console.log("DemandForm:", DemandForm);
+// 🔼🔼🔼 YAHAN TAK 🔼🔼🔼
 
  export default function UserDashboard({
   currentUser,
@@ -32,6 +33,7 @@ import { acceptOffer, rejectOffer } from "../services/offerService";
   const [showDemandListModal, setShowDemandListModal] = useState(false);
   const [selectedDateDemands, setSelectedDateDemands] = useState([]);
   const [notifications, setNotifications] = useState([]);
+  
 
 
 
@@ -163,6 +165,7 @@ if (!socket._registeredUser ) {
   try {
      
     
+    
     // 1️⃣ Mongo se saari demands
     const allDemands = await fetchAllDemands();
 
@@ -173,7 +176,7 @@ if (!socket._registeredUser ) {
 
     // 3️⃣ 🔥 Mongo se user ki offers
     const userOffers = await fetchUserOffers(currentUser.id);
-
+     
     // 4️⃣ 🔥 demands + offers merge (localDB jaisa)
     const mergedDemands = userDemands.map(demand => ({
       ...demand,
@@ -322,9 +325,11 @@ const getTimeValue = (demand) => {
       demand.description.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus =
-      filterStatus === 'all' ||
-      (filterStatus === 'active' && Date.now() < demand.deadlineTimestamp) ||
-      (filterStatus === 'expired' && Date.now() > demand.deadlineTimestamp);
+     filterStatus === 'all' ||
+   (filterStatus === 'active' && Date.now() < demand.deadlineTimestamp) ||
+   (filterStatus === 'expired' && Date.now() > demand.deadlineTimestamp);
+
+
 
     // 📅 Date filter
     if (selectedDate) {
@@ -379,6 +384,9 @@ const getTimeValue = (demand) => {
   // 🟢 Normal user logout (DON'T CHANGE)
   logout();
 };
+
+
+
 
 
 
@@ -824,7 +832,7 @@ const isImpersonationMode = typeof goBack === "function";
               </button>
             </div>
           ) : (
-            uniqueDateDemands.map(demand => (
+           uniqueDateDemands.map(demand => (
               <div key={demand.id} className="bg-white rounded-xl border shadow-sm hover:shadow-md transition-shadow">
                 <div className="p-6">
                   <div className="flex justify-between items-start mb-4">
@@ -838,6 +846,15 @@ const isImpersonationMode = typeof goBack === "function";
                   </div>
 
                   <h3 className="text-lg font-bold text-gray-900 mb-3">{demand.title}</h3>
+
+
+                  {demand.quantity && (
+  <div className="flex items-center gap-2 mb-2">
+    <Package className="w-4 h-4 text-gray-400" />
+    <span className="text-sm">Quantity: {demand.quantity}</span>
+  </div>
+)}
+
                   
                   <div className="space-y-3 mb-6">
                     <div className="flex items-center gap-2">
@@ -849,6 +866,16 @@ const isImpersonationMode = typeof goBack === "function";
                       <Calendar className="w-4 h-4 text-gray-400" />
                       <span className="text-sm">Deadline: {demand.deadline}</span>
                     </div>
+
+                    {demand.deliveryRequestBefore && (
+  <div className="flex items-center gap-2">
+    <Calendar className="w-4 h-4 text-orange-400" />
+    <span className="text-sm">
+      Delivery before: {demand.deliveryRequestBefore}
+    </span>
+  </div>
+)}
+
                     
                     <div className="flex items-center gap-2">
                       <Clock className="w-4 h-4 text-gray-400" />
@@ -856,6 +883,9 @@ const isImpersonationMode = typeof goBack === "function";
                         {Date.now() > demand.deadlineTimestamp ? 'Deadline Passed' : 'Accepting Offers'}
                       </span>
                     </div>
+
+
+
                   </div>
 
                   <div className="flex gap-3">
@@ -899,10 +929,13 @@ const isImpersonationMode = typeof goBack === "function";
             
             <div className="space-y-6">
               {demands.map(demand => {
+                // deadline se pehle offers mat dikhao
+if (Date.now() < demand.deadlineTimestamp) return null;
+
                 if (!demand.offers || demand.offers.length === 0) return null;
                 
                 return (
-                  <div key={demand.id} className="border rounded-lg p-6">
+                  <div key={demand.id} className="border rounded-lg p-6">                   
                     <div className="flex justify-between items-center mb-4">
                       <h3 className="font-bold text-lg">{demand.title}</h3>
                       <span className="text-sm text-gray-500">
@@ -911,11 +944,15 @@ const isImpersonationMode = typeof goBack === "function";
                     </div>
                     
                     <div className="space-y-4">
-                      {demand.offers.map((offer, index) => (
+                      
+                     {[...demand.offers]
+  .sort((a, b) => Number(a.rate) - Number(b.rate))
+  .map((offer, index) => (
+
                         <div key={index} className="border-l-4 border-green-500 pl-4 py-4 bg-green-50 rounded-r-lg">
                           <div className="flex justify-between items-start mb-3">
                             <div>
-                              <p className="font-medium text-gray-900">{offer.shopName}</p>
+                              <p className="font-medium text-gray-900"> {index + 1}.{offer.shopName}</p>
                               <p className="text-sm text-gray-600">{offer.shopCategory}</p>
                             </div>
                             <span className="text-sm text-gray-500">{offer.createdAt}</span>
@@ -1006,6 +1043,7 @@ const isImpersonationMode = typeof goBack === "function";
 
                         </div>
                       ))}
+                      
                     </div>
                   </div>
                 );

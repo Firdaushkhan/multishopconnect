@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Building2, ArrowRight } from 'lucide-react';
 import { registerUser } from '../services/userService';
 import { registerShopkeeper } from '../services/shopkeeperService';
+import { toast } from 'react-toastify';
 
 
 export default function RegisterPage({ setCurrentView }) {
@@ -12,19 +13,20 @@ export default function RegisterPage({ setCurrentView }) {
   const [password, setPassword] = useState('');
   const [category, setCategory] = useState('');
 
-  const handleRegister = () => {
-    if (!name || !email || !password || !accountType) {
-      alert('Please fill all fields');
-      return;
-    }
+ const handleRegister = async () => {
+  if (!name || !email || !password || !accountType) {
+    toast.warning('Please fill all fields');
+    return;
+  }
 
+  try {
     if (accountType === 'shopkeeper') {
       if (!phone || !category) {
-        alert('Please complete shopkeeper fields');
+        toast.warning('Please complete shopkeeper fields');
         return;
       }
 
-      registerShopkeeper({
+      await registerShopkeeper({
         name,
         email,
         phone,
@@ -32,12 +34,15 @@ export default function RegisterPage({ setCurrentView }) {
         category
       });
 
-      alert('Shopkeeper registered successfully! Awaiting admin approval.');
+      toast.info(
+        'Shopkeeper registered successfully! Awaiting admin approval.'
+      );
       setCurrentView('login');
       return;
     }
 
-    registerUser({
+    // 👇 normal user
+    await registerUser({
       name,
       email,
       password,
@@ -45,9 +50,15 @@ export default function RegisterPage({ setCurrentView }) {
       status: 'active'
     });
 
-    alert('User registered successfully!');
+    toast.success('User registered successfully!');
     setCurrentView('login');
-  };
+
+  } catch (err) {
+    // 🔥 YAHI SE TOAST ERROR AAYEGA
+    toast.error(err.message || 'Registration failed');
+  }
+};
+
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">

@@ -32,7 +32,7 @@ export default function DemandListModal({
 
         {/* LIST */}
         <div className="max-h-[60vh] overflow-y-auto divide-y">
-          {demands.map((demand) => (
+          {demands.map((demand, index) => (
             <div
               key={demand.id}
               onClick={() => onSelectDemand(demand)}
@@ -41,7 +41,7 @@ export default function DemandListModal({
               <div className="flex justify-between items-center">
                 <div>
                   <p className="font-medium text-gray-900">
-                    {demand.title}
+                     {index + 1}.{demand.title}
                   </p>
                   <p className="text-sm text-gray-500">
                     Deadline: {demand.deadline}

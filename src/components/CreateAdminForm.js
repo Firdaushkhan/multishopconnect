@@ -20,7 +20,7 @@ export default function CreateAdminForm({ currentUser, onClose, onSuccess }) {
   password
 });
 
-alert("Admin created successfully");
+toast.success("Admin created successfully");
 
 loadAdmins(); // 🔥 refresh admin list
 
@@ -31,6 +31,11 @@ loadAdmins(); // 🔥 refresh admin list
       
     }
   };
+
+
+
+
+  
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">

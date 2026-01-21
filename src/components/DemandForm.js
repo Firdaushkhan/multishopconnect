@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { X, Calendar, Clock, DollarSign, Plus } from 'lucide-react';
+import { X, Calendar, Clock, DollarSign, Plus,  Upload,  Image as ImageIcon } from 'lucide-react';
 import { createDemand } from '../services/demandService';
 
 import socket from "../socket";
+
+
 
 
 export default function DemandForm({ currentUser, onClose, onSuccess}) {
@@ -11,16 +13,28 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
   const [lastDate, setLastDate] = useState('');
   const [lastTime, setLastTime] = useState('');
   const [description, setDescription] = useState('');
+  const [quantity, setQuantity] = useState('');
+  const [deliveryDate, setDeliveryDate] = useState('');
+  const [deliveryTime, setDeliveryTime] = useState('');
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [imageBase64, setImageBase64] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [forms, setForms] = useState([
   {
     demandName: '',
+    quantity: '',              // 🔴 ADD
     price: '',
     lastDate: '',
     lastTime: '',
-    description: ''
+    deliveryDate: '',          // 🔴 ADD
+    deliveryTime: '',          // 🔴 ADD
+    description: '',
+                   
   }
 ]);
+
 
  const isImpersonationMode = false; // ✅ FIX
 
@@ -39,7 +53,7 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
   for (let i = 0; i < forms.length; i++) {
     const form = forms[i];
 
-    if (!form.demandName || !form.lastDate || !form.lastTime) {
+    if (!form.demandName || !form.lastDate || !form.lastTime  || !form.quantity) {
       alert(`Please fill all required fields in Demand #${i + 1}`);
       return;
     }
@@ -49,18 +63,31 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
   forms.forEach(form => {
   const deadlineDateTime = `${form.lastDate}T${form.lastTime}`;
 
+
+       
+
+  
+
   const newDemand = {
-    userId: currentUser.id,
-    userName: currentUser.name,
-    userEmail: currentUser.email,
-    title: form.demandName,
-    price: form.price || 'Negotiable',
-    deadline: new Date(deadlineDateTime).toLocaleString(),
-    description: form.description || 'No description'
-  };
+    id: Date.now(), 
+  userId: currentUser.id,
+  userName: currentUser.name,
+  userEmail: currentUser.email,
+  title: form.demandName,
+  quantity: form.quantity,                 // 🔴 ADD
+  price: form.price || 'Negotiable',
+  deadline: new Date(deadlineDateTime).toLocaleString(),
+  deliveryRequestBefore: form.deliveryDate && form.deliveryTime
+    ? new Date(`${form.deliveryDate}T${form.deliveryTime}`).toLocaleString()
+    : null,                                // 🔴 ADD
+  description: form.description || 'No description',
+  image: imageBase64 || ""
+
+};
+
 
   createDemand(newDemand);
-
+  
 
   console.log("🔥 EMITTING NEW DEMAND", socket.connected);
 
@@ -82,7 +109,7 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
   message: "New demand posted",
 });
 
-
+  
 });
 
 
@@ -105,12 +132,72 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
     ...prev,
     {
       demandName: '',
+      quantity: '',
       price: '',
       lastDate: '',
       lastTime: '',
-      description: ''
+      deliveryDate: '',
+      deliveryTime: '',
+      description: '',
+     
     }
   ]);
+};
+
+
+
+
+const handleImageChange = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Image too large. Max 5MB allowed.");
+    return;
+  }
+
+  try {
+    const compressedBase64 = await compressImage(file);
+
+    setImagePreview(compressedBase64); // preview
+    setImageBase64(compressedBase64);  // 🔥 main data
+    setImageFile(file);                // optional
+  } catch (err) {
+    console.error(err);
+    alert("Image processing failed");
+  }
+};
+
+
+
+const compressImage = (file, maxWidth = 800, quality = 0.6) => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      const img = new window.Image(); // ✅ VERY IMPORTANT
+
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const scale = maxWidth / img.width;
+
+        canvas.width = maxWidth;
+        canvas.height = img.height * scale;
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const compressedBase64 = canvas.toDataURL("image/jpeg", quality);
+        resolve(compressedBase64);
+      };
+
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 };
 
 
@@ -163,6 +250,21 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
         }}
       />
 
+
+      <input
+  type="number"
+  placeholder="Quantity"
+  className="w-full px-4 py-3 border rounded-lg"
+  min="1"
+  value={form.quantity}
+  onChange={e => {
+    const updated = [...forms];
+    updated[index].quantity = e.target.value;
+    setForms(updated);
+  }}
+/>
+
+
       <input
         type="text"
         placeholder="Expected Price"
@@ -174,6 +276,12 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
           setForms(updated);
         }}
       />
+         
+
+
+         <p className="text-l text-gray-600">
+  Deadline ActiveDemands
+</p>
 
       <div className="grid grid-cols-2 gap-4">
         <input
@@ -199,6 +307,38 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
         />
       </div>
 
+
+         <p className="text-l text-gray-600">
+         Delivery Request Before
+        </p>
+
+      <div className="grid grid-cols-2 gap-4">
+  <input
+    type="date"
+    className="w-full px-4 py-3 border rounded-lg"
+    value={form.deliveryDate}
+    onChange={e => {
+      const updated = [...forms];
+      updated[index].deliveryDate = e.target.value;
+      setForms(updated);
+    }}
+  />
+
+  <input
+    type="time"
+    className="w-full px-4 py-3 border rounded-lg"
+    value={form.deliveryTime}
+    onChange={e => {
+      const updated = [...forms];
+      updated[index].deliveryTime = e.target.value;
+      setForms(updated);
+    }}
+  />
+</div>
+
+
+
+
       <textarea
         className="w-full px-4 py-3 border rounded-lg h-24"
         placeholder="Description"
@@ -209,6 +349,48 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
           setForms(updated);
         }}
       />
+
+
+
+       <div>
+  <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+    <ImageIcon className="w-4 h-4" />
+    Upload Image (Optional)
+  </label>
+
+  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+    <input
+      type="file"
+      accept="image/*"
+      onChange={handleImageChange}
+      className="hidden"
+      id="demand-image-upload"
+    />
+
+    <label htmlFor="demand-image-upload" className="cursor-pointer">
+      {imagePreview ? (
+        <div>
+          <img
+            src={imagePreview}
+            alt="Preview"
+            className="max-h-48 mx-auto rounded-lg mb-4"
+          />
+          <p className="text-sm text-gray-600">Click to change image</p>
+        </div>
+      ) : (
+        <>
+          <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+          <p className="text-gray-600">Click to upload image</p>
+        </>
+      )}
+    </label>
+  </div>
+</div>
+
+          
+
+          
+
     </div>
   ))}
       <div className="flex gap-6 pt-6 pb-6 px-3">

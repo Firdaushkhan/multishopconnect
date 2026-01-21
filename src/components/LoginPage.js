@@ -1,20 +1,21 @@
 import React, { useState } from 'react';
 import { Building2 } from 'lucide-react';
 import { loginUser } from "../services/userService";
+import { toast } from 'react-toastify';
 
 export default function LoginPage({ setCurrentView, onLoginSuccess }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('');
+  
 
   const handleSignIn = async () => {
-  if (!email || !password || !role) {
-    alert('Please fill all fields');
+  if (!email || !password ) {
+    toast.warning('Email and password are required');
     return;
   }
 
   try {
-    const user = await loginUser(email, password, role);
+    const user = await loginUser(email, password);
 
     onLoginSuccess({
       id: user._id || user.id,
@@ -23,12 +24,14 @@ export default function LoginPage({ setCurrentView, onLoginSuccess }) {
       role: user.role
     });
 
-    alert('Login successful!');
-    setCurrentView(role === 'shopkeeper' ? 'shop' : user.role);
+    toast.success('Login successful!');
+
+   setCurrentView(user.role === 'shopkeeper' ? 'shop' : user.role);
+
 
   } catch (err) {
     // ✅ YAHI TOAST / ALERT AAYEGA
-    alert(err.message || "Login failed");
+    toast.error(err.message || "Login failed");
   }
 };
 
@@ -68,21 +71,7 @@ export default function LoginPage({ setCurrentView, onLoginSuccess }) {
               />
             </div>
 
-            <div>
-              <label className="block text-sm mb-2">Role</label>
-              <select
-                className="w-full px-4 py-3 border rounded-lg"
-                value={role}
-                onChange={e => setRole(e.target.value)}
-              >
-                <option value="">Select Role</option>
-                <option value="master">Master</option>
-                <option value="admin">Admin</option>
-                <option value="user">User</option>
-                <option value="intern">Intern</option>
-                <option value="shopkeeper">Shopkeeper</option>
-              </select>
-            </div>
+            
 
             <button
               onClick={handleSignIn}
