@@ -241,11 +241,11 @@ const fetchShopkeepersFromMongo = async () => {
     return;
   }
 
-  if (confirm('Allow this shopkeeper to login?')) {
+  
     approveShopkeeper(shopId);
    
     loadShopkeepers();
-  }
+  
 };
 
 const handleReject = (shopId) => {
@@ -254,11 +254,11 @@ const handleReject = (shopId) => {
     return;
   }
 
-  if (confirm('Reject this shopkeeper?')) {
+  
     rejectShopkeeper(shopId);
     alert('Shopkeeper rejected!');
     loadShopkeepers();
-  }
+  
 };
 
 
@@ -482,6 +482,12 @@ const isImpersonationMode = typeof goBack === "function";
   return demandDate === selectedDate;
 };
 
+
+
+
+const handleExportExcel = () => {
+  window.open("http://localhost:5000/api/demands/excel-sheet", "_blank");
+};
 
   return (
     
@@ -741,16 +747,22 @@ const isImpersonationMode = typeof goBack === "function";
                 {isAdmin ? 'Manage all demand requests' : 'Create and manage your demand requests'}
               </p>
             </div>
-            <button
-            onClick={() => {
-              if (isImpersonationMode) return;
-              setShowCreateForm(true);
-            }}
-              className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center gap-2"
-            >
-              <PlusCircle className="w-5 h-5" />
-              Create New Demand
-            </button>
+            <div className="flex gap-3">
+ 
+
+  {/* Create New Demand Button (existing logic) */}
+  <button
+    onClick={() => {
+      if (isImpersonationMode) return;
+      setShowCreateForm(true);
+    }}
+    className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg flex items-center gap-2"
+  >
+    <PlusCircle className="w-5 h-5" />
+    Create New Demand
+  </button>
+</div>
+
           </div>
 
           <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">

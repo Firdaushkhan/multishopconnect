@@ -8,14 +8,15 @@ export async function createAdmin(currentUser, adminData) {
     })
   });
 
-  const text = await res.text();
-  console.log("RAW RESPONSE:", text);
+  const data = await res.json();
+  console.log("RAW RESPONSE:", data);
 
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error("Backend HTML response aa rahi hai");
+  // 🔥 YE LINE SAB FIX KAREGI
+  if (!res.ok) {
+    throw new Error(data.message || "Request failed");
   }
+
+  return data; // ✅ sirf success yahan aayega
 }
 
 

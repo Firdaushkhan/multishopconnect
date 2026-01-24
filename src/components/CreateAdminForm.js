@@ -20,15 +20,18 @@ export default function CreateAdminForm({ currentUser, onClose, onSuccess }) {
   password
 });
 
-toast.success("Admin created successfully");
+alert("Admin created successfully");
 
+onSuccess(); // modal close
 loadAdmins(); // 🔥 refresh admin list
-
-
-
-      onSuccess(); // modal close
     } catch (err) {
       
+    console.log("CREATE ADMIN ERROR:", err.message);
+
+    // ❌ SIRF ERROR ME
+    if (err.message === "Email already exists") {
+      alert("This email is already exist");
+    }
     }
   };
 
