@@ -123,3 +123,44 @@ multishopconnect_frontend/
 - 💼 Full-Stack MERN Developer
 - 🌐 Portfolio: https://firdaushkhan.github.io/portfolio/
 - 💻 GitHub: https://github.com/Firdaushkhan
+---
+
+# 📸 Project Screenshots
+
+## 🏠 Master Dashboard
+![Master Dashboard](screenshots/master-dashboard.png)
+
+---
+
+## 👨‍💼 Admin Dashboard
+![Admin Dashboard](screenshots/admin-dashboard.png)
+
+---
+
+## 👤 User Dashboard
+![User Dashboard](screenshots/user-dashboard.png)
+
+---
+
+## ➕ Create Demand
+![Create Demand](screenshots/create-demand.png)
+
+---
+
+## 🛍 Shopkeeper Dashboard
+![Shopkeeper Dashboard](screenshots/shopkeeper-dashboard.png)
+
+---
+
+## 💰 Submit Offer
+![Submit Offer](screenshots/submit-offer.png)
+
+---
+
+## 🔔 Notifications
+![Notifications](screenshots/notifications.png)
+
+---
+
+## 👨‍💻 Intern Dashboard
+![Intern Dashboard](screenshots/intern-dashboard.png)
