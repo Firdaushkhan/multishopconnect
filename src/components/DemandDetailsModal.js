@@ -66,7 +66,10 @@ export default function DemandDetailsModal({ demand, onClose }) {
                 </div>
               </div>
             </div>
+            
 
+
+            
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-3">Offer Summary</h3>
               <div className="space-y-4">
@@ -95,7 +98,7 @@ export default function DemandDetailsModal({ demand, onClose }) {
             </div>
           </div>
 
-          {demand.offers && demand.offers.length > 0 && (
+          {isExpired&& demand.offers && demand.offers.length > 0 && (
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-3">Offers Received</h3>
               <div className="space-y-4">

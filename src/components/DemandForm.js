@@ -61,32 +61,36 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
 
   // ✅ Sab forms valid hain → submit all
   forms.forEach(form => {
-  const deadlineDateTime = `${form.lastDate}T${form.lastTime}`;
 
-
-       
-
-  
+  const deadlineTs = new Date(
+    `${form.lastDate}T${form.lastTime}`
+  ).getTime();
 
   const newDemand = {
-    id: Date.now(), 
-  userId: currentUser.id,
-  userName: currentUser.name,
-  userEmail: currentUser.email,
-  title: form.demandName,
-  quantity: form.quantity,                 // 🔴 ADD
-  price: form.price || 'Negotiable',
-  deadline: new Date(deadlineDateTime).toLocaleString(),
-  deliveryRequestBefore: form.deliveryDate && form.deliveryTime
-    ? new Date(`${form.deliveryDate}T${form.deliveryTime}`).toLocaleString()
-    : null,                                // 🔴 ADD
-  description: form.description || 'No description',
-  image: imageBase64 || ""
+    userId: currentUser.id,
+    userName: currentUser.name,
+    userEmail: currentUser.email,
+    title: form.demandName,
+    quantity: form.quantity,
+    price: form.price || "Negotiable",
+    deadline: new Date(deadlineTs).toISOString(),
+    description: form.description || "",
+    image: imageBase64 || ""
+  };
 
-};
+  const optimisticDemand = {
+    ...newDemand,
+    createdAt: Date.now(),
+    deadlineTimestamp: deadlineTs,
+    offers: [],
+    _optimistic: true
+  };
+
+  onSuccess?.(optimisticDemand);
+
+  createDemand(newDemand).catch(console.error);
 
 
-  createDemand(newDemand);
   
 
   console.log("🔥 EMITTING NEW DEMAND", socket.connected);
