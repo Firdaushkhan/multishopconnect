@@ -182,7 +182,7 @@ if (selectedUser) {
 const handleResetMaster = async () => {
   console.log("SENDING:", resetEmail, resetPassword);
 
-  const res = await fetch("http://localhost:5000/api/master/reset-master", {
+  const res = await fetch(`${process.env.REACT_APP_API_URL}/api/master/reset-master`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

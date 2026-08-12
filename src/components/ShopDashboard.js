@@ -46,7 +46,7 @@ export default function ShopDashboard({ currentUser, logout, setCurrentView }) {
     try {
       // 🔥 1️⃣ DB se fresh notifications
       const res = await fetch(
-        `http://localhost:5000/api/notifications/shopkeeper/${currentUser.id}`
+        `${process.env.REACT_APP_API_URL}/api/notifications/shopkeeper/${currentUser.id}`
       );
       const dbNotifications = await res.json();
 

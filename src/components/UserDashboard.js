@@ -201,7 +201,7 @@ if (!socket._registeredUser ) {
 
   const loadShopkeepers = async () => {
   try {
-    const res = await fetch("http://localhost:5000/api/users/shopkeepers");
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/users/shopkeepers`);
     const data = await res.json();
 
     setPendingShops(data.filter(s => !s.allowed));
@@ -215,7 +215,7 @@ if (!socket._registeredUser ) {
 
 const fetchShopkeepersFromMongo = async () => {
   try {
-    const res = await fetch("http://localhost:5000/api/users/shopkeepers");
+    const res = await fetch(`${process.env.REACT_APP_API_URL}/api/users/shopkeepers`);
     const data = await res.json();
 
     const pending = data.filter(s => s.allowed === false);
@@ -269,7 +269,7 @@ const handleReject = (shopId) => {
 const approveShopkeeper = async (shopId) => {
   try {
     const res = await fetch(
-      `http://localhost:5000/api/users/approve-shopkeeper/${shopId}`,
+      `${process.env.REACT_APP_API_URL}/api/users/approve-shopkeeper/${shopId}`,
       { method: "PATCH" }
     );
 
@@ -486,7 +486,7 @@ const isImpersonationMode = typeof goBack === "function";
 
 
 const handleExportExcel = () => {
-  window.open("http://localhost:5000/api/demands/excel-sheet", "_blank");
+window.open(`${process.env.REACT_APP_API_URL}/api/demands/excel-sheet`, "_blank");
 };
 
   return (
