@@ -1,9 +1,9 @@
 // src/socket.js
 import { io } from "socket.io-client";
 
-const socket = io("http://localhost:5000", {
+const socket = io(process.env.REACT_APP_API_URL, {
   autoConnect: true,
-  transports: ["websocket"], // force websocket
+  transports: ["websocket"],
 });
 
 console.log("🧠 SOCKET INSTANCE CREATED");

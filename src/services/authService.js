@@ -1,4 +1,4 @@
-const API = "http://localhost:5000/api";
+const API = `${process.env.REACT_APP_API_URL}/api`;
 
 /* LOGIN – ALL ROLES */
 export async function loginUser(email, password) {

@@ -1,4 +1,4 @@
-const API = "http://localhost:5000/api/offers";
+const API = `${process.env.REACT_APP_API_URL}/api/offers`;
 
 // 🔥 SHOPKEEPER → fetch his submitted offers
 export async function fetchShopOffers(shopId) {
@@ -25,7 +25,7 @@ export async function createOffer(offer) {
 
 export async function acceptOffer(offerId) {
   const res = await fetch(
-    `http://localhost:5000/api/offers/accept/${offerId}`,
+   `${process.env.REACT_APP_API_URL}/api/offers/accept/${offerId}`,
     { method: "PATCH" }
   );
 
@@ -35,7 +35,7 @@ export async function acceptOffer(offerId) {
 
 export async function rejectOffer(offerId) {
   const res = await fetch(
-    `http://localhost:5000/api/offers/reject/${offerId}`,
+    `${process.env.REACT_APP_API_URL}/api/offers/reject/${offerId}`,
     { method: "PATCH" }
   );
 
@@ -46,7 +46,7 @@ export async function rejectOffer(offerId) {
 
 // 🔥 USER → fetch offers received on his demands
 export async function fetchUserOffers(userId) {
-  const res = await fetch(`http://localhost:5000/api/offers/user/${userId}`);
+  const res = await fetch(`${process.env.REACT_APP_API_URL}/api/offers/user/${userId}`);
 
   if (!res.ok) throw new Error("Fetch user offers failed");
   return await res.json();

@@ -1,4 +1,4 @@
-const API = "http://localhost:5000/api/demands";
+const API = `${process.env.REACT_APP_API_URL}/api/demands`;
 
 // USER creates demand
 export async function createDemand(demand) {
@@ -28,7 +28,7 @@ export async function fetchAllDemands() {
 
 // USER fetches own demands
 export async function fetchUserDemands(userId) {
-  const res = await fetch(`http://localhost:5000/api/demands/user/${userId}`);
+  const res = await fetch(`${process.env.REACT_APP_API_URL}/api/demands/user/${userId}`);
   if (!res.ok) throw new Error("Fetch user demands failed");
   return await res.json();
 }

@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000/api/users";
+const API_URL = `${process.env.REACT_APP_API_URL}/api/users`;
 
 export async function registerShopkeeper(shop) {
   const res = await fetch(`${API_URL}/register`, {
