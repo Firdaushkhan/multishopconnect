@@ -10,7 +10,7 @@ import { registerUser, loginUser } from "../services/userService";
 import { fetchAllDemands } from "../services/demandService";
 import { createOffer } from "../services/offerService";
 import { fetchShopOffers } from "../services/offerService";
-
+import { formatIndianDateTime } from "../utils/dateTime";
 
 
 
@@ -288,6 +288,25 @@ useEffect(() => {
 
 
 
+const formatDateTime = (dateValue) => {
+  if (!dateValue) return "-";
+
+  const date = new Date(dateValue);
+
+  if (isNaN(date.getTime())) return dateValue;
+
+  return date.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  });
+};
+
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white shadow-sm border-b">
@@ -430,7 +449,11 @@ useEffect(() => {
                           <span className={`px-3 py-1 rounded-full text-sm ${active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
                             {active ? 'Active' : 'Expired'}
                           </span>
-                          <span className="text-sm text-gray-500">{demand.createdAt}</span>
+                         <span className="text-sm text-gray-700 font-medium">
+  Created: {formatIndianDateTime(
+    demand.createdAtTimestamp || demand.createdAt
+  )}
+</span>
                         </div>
                         
                         <h3 className="text-lg font-bold mb-2">{demand.title}</h3>
@@ -456,7 +479,8 @@ useEffect(() => {
 {/* 🚚 Delivery Request Before */}
 {demand.deliveryRequestBefore && (
   <p className="text-sm text-gray-700 mb-3">
-    <strong>Delivery Request Before:</strong> {demand.deliveryRequestBefore}
+   <strong>Delivery Request Before:</strong>{" "}
+{formatIndianDateTime(demand.deliveryRequestBefore)}
   </p>
 )}
 
@@ -497,7 +521,9 @@ useEffect(() => {
                             <Calendar className="w-4 h-4 text-gray-400" />
                             <div>
                               <p className="text-xs text-gray-500">Deadline</p>
-                              <p className="text-sm font-medium">{demand.deadline}</p>
+                              <p className="text-sm font-medium">
+                               {formatIndianDateTime(demand.deadline)}
+                              </p>
                             </div>
                           </div>
                           
@@ -564,7 +590,9 @@ useEffect(() => {
                         <p><strong>Delivery:</strong> {offer.deliveryDate}</p>
                       </div>
                     </td>
-                    <td className="py-4 text-sm">{offer.submittedAt}</td>
+                    <td className="py-4 text-sm">
+  {formatDateTime(offer.submittedAt)}
+</td>
                     <td className="py-4">
                       <span className="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">
                         {offer.status}
@@ -604,7 +632,16 @@ useEffect(() => {
                     <p><strong>Quantity:</strong> {selectedDemand.quantity}</p>
                   </div>
                   <div>
-                    <p><strong>Deadline:</strong> {selectedDemand.deadline}</p>
+                   <p>
+                    <strong>Deadline:</strong>{" "}
+                       {formatIndianDateTime(selectedDemand.deadline)}
+                     </p>
+                    {selectedDemand.deliveryRequestBefore && (
+                    <p>
+                    <strong>Delivery Request Before:</strong>{" "}
+                      {formatIndianDateTime(selectedDemand.deliveryRequestBefore)}
+                    </p>
+                     )}
                     <p><strong>Status:</strong> {isDemandActive(selectedDemand) ? 'Active' : 'Expired'}</p>
                   </div>
                 </div>

@@ -12,7 +12,7 @@ import { saveDB } from "../data/localDB";
 import { fetchAllDemands, fetchUserDemands } from "../services/demandService";
 import { fetchUserOffers } from "../services/offerService";
 import { acceptOffer, rejectOffer } from "../services/offerService";
-
+import { formatIndianDateTime } from "../utils/dateTime";
 
 
 console.log("DemandForm:", DemandForm);
@@ -163,21 +163,35 @@ if (!socket._registeredUser ) {
 
  const loadDemands = async () => {
   try {
-     
-    
-    
+
+    // 🔥 Normal login me id, Admin → User Dashboard me _id
+    const loggedUserId = currentUser?.id || currentUser?._id;
+
+    console.log("🔎 USER DASHBOARD ID:", loggedUserId);
+    console.log("🔎 CURRENT USER:", currentUser);
+
+    if (!loggedUserId) {
+      console.error("❌ User ID not found");
+      return;
+    }
+
     // 1️⃣ Mongo se saari demands
     const allDemands = await fetchAllDemands();
 
-    // 2️⃣ sirf current user ki demands
+    // 2️⃣ Sirf current user ki demands
     const userDemands = allDemands.filter(
-      d => String(d.userId) === String(currentUser.id)
+      d => String(d.userId) === String(loggedUserId)
     );
 
-    // 3️⃣ 🔥 Mongo se user ki offers
-    const userOffers = await fetchUserOffers(currentUser.id);
-     
-    // 4️⃣ 🔥 demands + offers merge (localDB jaisa)
+    console.log("📦 ALL DEMANDS:", allDemands);
+    console.log("👤 USER DEMANDS:", userDemands);
+
+    // 3️⃣ Mongo se user ki offers
+    const userOffers = await fetchUserOffers(loggedUserId);
+
+    console.log("📨 USER OFFERS:", userOffers);
+
+    // 4️⃣ Demands + Offers merge
     const mergedDemands = userDemands.map(demand => ({
       ...demand,
       offers: userOffers.filter(
@@ -185,9 +199,12 @@ if (!socket._registeredUser ) {
       )
     }));
 
+    console.log("✅ MERGED DEMANDS:", mergedDemands);
+
     setDemands(mergedDemands);
+
   } catch (err) {
-    console.error("Failed to load user demands", err);
+    console.error("❌ Failed to load user demands", err);
   }
 };
 
@@ -852,7 +869,11 @@ window.open(`${process.env.REACT_APP_API_URL}/api/demands/excel-sheet`, "_blank"
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(demand)}`}>
                         {getStatusText(demand)}
                       </span>
-                      <span className="text-sm text-gray-500 ml-2">{demand.createdAt}</span>
+                    <span className="text-sm text-gray-700 font-medium ml-2">
+  Created: {formatIndianDateTime(
+    demand.createdAtTimestamp || demand.createdAt
+  )}
+</span>
                     </div>
                     <span className="text-sm font-medium text-blue-600">{demand.offers?.length || 0} offers</span>
                   </div>
@@ -876,14 +897,16 @@ window.open(`${process.env.REACT_APP_API_URL}/api/demands/excel-sheet`, "_blank"
                     
                     <div className="flex items-center gap-2">
                       <Calendar className="w-4 h-4 text-gray-400" />
-                      <span className="text-sm">Deadline: {demand.deadline}</span>
+                     <span className="text-sm">
+                      Deadline: {formatIndianDateTime(demand.deadline)}
+                      </span>
                     </div>
 
                     {demand.deliveryRequestBefore && (
   <div className="flex items-center gap-2">
     <Calendar className="w-4 h-4 text-orange-400" />
     <span className="text-sm">
-      Delivery before: {demand.deliveryRequestBefore}
+      Delivery before:  {formatIndianDateTime(demand.deliveryRequestBefore)}
     </span>
   </div>
 )}

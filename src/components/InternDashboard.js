@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Settings, Users, User, ShoppingBag, MessageSquare, Activity, UserPlus, ChevronRight, LogOut, ArrowLeft } from 'lucide-react';
-import { getDB } from '../data/localDB';
 import UserDashboard from './UserDashboard';
 import AdminDashboard from './AdminDashboard';
 import { isIntern } from "../utils/rolePermissions";
-
+import { getUsers, fetchMasterStats } from "../services/userService";
+import {
+  fetchShopkeepers,
+  fetchAllDemands
+} from "../services/adminService";
 
 
 export default function MasterDashboard({ currentUser, logout, setCurrentView }) {
@@ -40,10 +43,29 @@ const isViewOnlyMode = isIntern(currentUser);
 
 
 
-  const loadData = () => {
-    const data = getDB();
-    setDb(data);
-  };
+ const loadData = async () => {
+  try {
+    // 🔥 MongoDB se users
+    const users = await getUsers();
+
+    // 🔥 MongoDB se shops + demands
+    const [shopkeepers, demands] = await Promise.all([
+      fetchShopkeepers(),
+      fetchAllDemands()
+    ]);
+
+    // 🔥 Same statistics logic as Master Dashboard
+    setDb({
+      users: users || [],
+      shopkeepers: shopkeepers || [],
+      demands: demands || [],
+      offers: []
+    });
+
+  } catch (err) {
+    console.error("Failed to load intern dashboard data", err);
+  }
+};
 
   // Calculate counts
   const adminCount = db.users.filter(u => u.role === 'admin').length;

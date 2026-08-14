@@ -16,22 +16,21 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
   const [quantity, setQuantity] = useState('');
   const [deliveryDate, setDeliveryDate] = useState('');
   const [deliveryTime, setDeliveryTime] = useState('');
-  const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState("");
-  const [imageBase64, setImageBase64] = useState("");
+  
 
   const [loading, setLoading] = useState(false);
   const [forms, setForms] = useState([
   {
     demandName: '',
-    quantity: '',              // 🔴 ADD
+    quantity: '',
     price: '',
     lastDate: '',
     lastTime: '',
-    deliveryDate: '',          // 🔴 ADD
-    deliveryTime: '',          // 🔴 ADD
+    deliveryDate: '',
+    deliveryTime: '',
     description: '',
-                   
+    imagePreview: '',
+    imageBase64: '',
   }
 ]);
 
@@ -66,6 +65,12 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
     `${form.lastDate}T${form.lastTime}`
   ).getTime();
 
+
+  const deliveryRequestBefore =
+  form.deliveryDate && form.deliveryTime
+    ? `${form.deliveryDate}T${form.deliveryTime}`
+    : "";
+
   const newDemand = {
     userId: currentUser.id,
     userName: currentUser.name,
@@ -74,8 +79,9 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
     quantity: form.quantity,
     price: form.price || "Negotiable",
     deadline: new Date(deadlineTs).toISOString(),
+    deliveryRequestBefore,
     description: form.description || "",
-    image: imageBase64 || ""
+    image: form.imageBase64 || ""
   };
 
   const optimisticDemand = {
@@ -143,7 +149,8 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
       deliveryDate: '',
       deliveryTime: '',
       description: '',
-     
+      imagePreview: '',
+      imageBase64: '',
     }
   ]);
 };
@@ -151,7 +158,7 @@ export default function DemandForm({ currentUser, onClose, onSuccess}) {
 
 
 
-const handleImageChange = async (e) => {
+const handleImageChange = async (index, e) => {
   const file = e.target.files?.[0];
   if (!file) return;
 
@@ -163,9 +170,17 @@ const handleImageChange = async (e) => {
   try {
     const compressedBase64 = await compressImage(file);
 
-    setImagePreview(compressedBase64); // preview
-    setImageBase64(compressedBase64);  // 🔥 main data
-    setImageFile(file);                // optional
+    setForms(prev =>
+      prev.map((form, i) =>
+        i === index
+          ? {
+              ...form,
+              imagePreview: compressedBase64,
+              imageBase64: compressedBase64,
+            }
+          : form
+      )
+    );
   } catch (err) {
     console.error(err);
     alert("Image processing failed");
@@ -238,9 +253,24 @@ const compressImage = (file, maxWidth = 800, quality = 0.6) => {
   {forms.map((form, index) => (
     <div key={index} className="space-y-4 border-b pb-6">
       
-      <h3 className="font-semibold text-gray-700">
-        Demand #{index + 1}
-      </h3>
+     <div className="flex items-center justify-between">
+  <h3 className="font-semibold text-gray-700">
+    Demand #{index + 1}
+  </h3>
+
+  {index > 0 && (
+    <button
+      type="button"
+      onClick={() => {
+        setForms(prev => prev.filter((_, i) => i !== index));
+      }}
+      className="p-2 rounded-lg hover:bg-red-50 text-gray-500 hover:text-red-600"
+      title={`Remove Demand #${index + 1}`}
+    >
+      <X className="w-5 h-5" />
+    </button>
+  )}
+</div>
 
       <input
         type="text"
@@ -364,30 +394,38 @@ const compressImage = (file, maxWidth = 800, quality = 0.6) => {
 
   <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
     <input
-      type="file"
-      accept="image/*"
-      onChange={handleImageChange}
-      className="hidden"
-      id="demand-image-upload"
-    />
+  type="file"
+  accept="image/*"
+  onChange={(e) => handleImageChange(index, e)}
+  className="hidden"
+  id={`demand-image-upload-${index}`}
+/>
 
-    <label htmlFor="demand-image-upload" className="cursor-pointer">
-      {imagePreview ? (
-        <div>
-          <img
-            src={imagePreview}
-            alt="Preview"
-            className="max-h-48 mx-auto rounded-lg mb-4"
-          />
-          <p className="text-sm text-gray-600">Click to change image</p>
-        </div>
-      ) : (
-        <>
-          <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-600">Click to upload image</p>
-        </>
-      )}
-    </label>
+<label
+  htmlFor={`demand-image-upload-${index}`}
+  className="cursor-pointer"
+>
+  {form.imagePreview ? (
+    <div>
+      <img
+        src={form.imagePreview}
+        alt={`Demand ${index + 1} Preview`}
+        className="max-h-48 mx-auto rounded-lg mb-4"
+      />
+      <p className="text-sm text-gray-600">
+        Click to change image
+      </p>
+    </div>
+  ) : (
+    <>
+      <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+      <p className="text-gray-600">
+        Click to upload image
+      </p>
+    </>
+  )}
+</label>
+        
   </div>
 </div>
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, DollarSign, Calendar, Clock, Package, User, MessageSquare } from 'lucide-react';
-
+import { formatIndianDateTime } from "../utils/dateTime";
 export default function DemandDetailsModal({ demand, onClose }) {
   if (!demand) return null;
 
@@ -17,7 +17,11 @@ export default function DemandDetailsModal({ demand, onClose }) {
                 <span className={`px-3 py-1 rounded-full text-sm ${isExpired ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>
                   {isExpired ? 'Expired' : 'Active'}
                 </span>
-                <span className="text-sm text-gray-500">{demand.createdAt}</span>
+               <span className="text-sm text-gray-700 font-medium ml-2">
+  Created: {formatIndianDateTime(
+    demand.createdAtTimestamp || demand.createdAt
+  )}
+</span>
               </div>
             </div>
             <button
@@ -52,9 +56,23 @@ export default function DemandDetailsModal({ demand, onClose }) {
                   <Calendar className="w-5 h-5 text-gray-400" />
                   <div>
                     <p className="text-sm text-gray-500">Deadline</p>
-                    <p className="font-medium">{demand.deadline}</p>
+                   <p className="font-medium">
+                      {formatIndianDateTime(demand.deadline)}
+                    </p>
                   </div>
                 </div>
+                {/* 🚚 DELIVERY REQUEST BEFORE */}
+                  {demand.deliveryRequestBefore && (
+                <div className="flex items-center gap-3">
+                    <Calendar className="w-5 h-5 text-orange-400" />
+                 <div>
+                   <p className="text-sm text-gray-500">Delivery Request Before</p>
+                   <p className="font-medium">
+                    {formatIndianDateTime(demand.deliveryRequestBefore)}
+                  </p>
+                 </div>
+               </div>
+                    )}
                 <div className="flex items-center gap-3">
                   <Clock className="w-5 h-5 text-gray-400" />
                   <div>

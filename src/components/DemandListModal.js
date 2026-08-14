@@ -1,5 +1,6 @@
 import React from "react";
 import { X } from "lucide-react";
+import { formatIndianDateTime } from "../utils/dateTime";
 
 export default function DemandListModal({
   demands = [],
@@ -43,9 +44,15 @@ export default function DemandListModal({
                   <p className="font-medium text-gray-900">
                      {index + 1}.{demand.title}
                   </p>
-                  <p className="text-sm text-gray-500">
-                    Deadline: {demand.deadline}
-                  </p>
+                 <p className="text-sm text-gray-500">
+  Deadline: {formatIndianDateTime(demand.deadline)}
+</p>
+
+{demand.deliveryRequestBefore && (
+  <p className="text-sm text-orange-500 mt-1">
+    Delivery before: {formatIndianDateTime(demand.deliveryRequestBefore)}
+  </p>
+)}
                 </div>
 
                 <span className="text-sm text-blue-600">
